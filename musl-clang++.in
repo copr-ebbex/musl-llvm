@@ -1,0 +1,24 @@
+#!/bin/sh
+# The C++ counterpart of musl-clang: drives the distribution clang++ at
+# the musl target against the musl-libcxx runtimes.
+#
+# Fedora's musl layout is not a real clang sysroot: --sysroot resolves
+# the musl headers, but the CRT objects and libraries live in
+# @MUSL_LIBDIR@, which the sysroot search does not cover, so -B and -L
+# name it.  libc++ lives at a nonstandard include path for the same
+# reason.  libc++abi and the LLVM unwinder are merged into libc++.a, so
+# the driver's own appended -lc++ completes the link.
+#
+# -static-libgcc, as in musl-clang: the shared libgcc_s.so.1 is a glibc
+# binary and cannot be linked into a musl one; the builtins in the
+# static libgcc.a are libc-agnostic.
+#
+# Flags given on the command line come after these and win.
+exec "${REALCLANGXX:-clang++}" \
+    --target=x86_64-linux-musl \
+    --sysroot=@MUSL_PREFIX@ \
+    -stdlib=libc++ \
+    -static-libgcc \
+    -nostdinc++ -isystem @MUSL_INCLUDEDIR@/c++/v1 \
+    -B@MUSL_LIBDIR@ -L@MUSL_LIBDIR@ \
+    "$@"
