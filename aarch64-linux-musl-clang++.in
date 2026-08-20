@@ -1,0 +1,16 @@
+#!/bin/sh
+# C++ driver for the aarch64-linux-musl cross target; see
+# aarch64-linux-musl-clang.  The sysroot's usr symlink lets clang find
+# the libc++ headers by its stock {sysroot}/usr/include/c++/v1 search,
+# so no -isystem is needed.
+#
+# Flags given on the command line come after these and win.
+exec "${REALCLANGXX:-clang++}" \
+    --target=aarch64-linux-musl \
+    --sysroot=@MUSL_A64_PREFIX@ \
+    -stdlib=libc++ \
+    -rtlib=compiler-rt \
+    -unwindlib=libunwind \
+    -fuse-ld=lld \
+    -Qunused-arguments \
+    "$@"

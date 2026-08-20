@@ -1,0 +1,15 @@
+#!/bin/sh
+# C driver for the aarch64-linux-musl cross target: the distribution
+# clang against the musl-aarch64 sysroot, pure LLVM -- the host libgcc
+# is x86_64 code, so compiler-rt supplies the builtins and CRT objects
+# and lld does every link.
+#
+# Flags given on the command line come after these and win.
+exec "${REALCLANG:-clang}" \
+    --target=aarch64-linux-musl \
+    --sysroot=@MUSL_A64_PREFIX@ \
+    -rtlib=compiler-rt \
+    -unwindlib=libunwind \
+    -fuse-ld=lld \
+    -Qunused-arguments \
+    "$@"
