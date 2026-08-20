@@ -16,7 +16,7 @@
 
 Name:           musl-llvm
 Version:        1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Clang C++ driver for the musl target
 
 License:        MIT
@@ -105,6 +105,11 @@ out=$(./_probe)
 echo "$out"
 test "$out" = "std::format on musl, exception: unwound"
 
+# meson runs its compiler probes with -Werror=unused-command-line-
+# argument; the wrapper's link-only flags must not trip it.
+%{buildroot}%{_bindir}/musl-clang++ -std=c++23 \
+    -Werror=unused-command-line-argument -c -o _probe.o _probe.cpp
+
 # A non-static link must also work (libc++.a into a musl-dynamic
 # binary); it cannot run in this chroot without ld-musl, so link only.
 %{buildroot}%{_bindir}/musl-clang++ -std=c++23 -o _probe_dyn _probe.cpp
@@ -118,6 +123,12 @@ echo "$interp" | grep -q 'ld-musl-x86_64'
 
 
 %changelog
+* Thu Aug 20 2026 Erik Berg <fedora@slipsprogrammor.no> - 1-2
+- Add -Qunused-arguments: the wrapper's link-only flags warn on every
+  compile-only invocation, and meson runs its compiler probes with
+  -Werror=unused-command-line-argument, failing them all (the mingw
+  clang drivers hit the same trap)
+
 * Thu Aug 20 2026 Erik Berg <fedora@slipsprogrammor.no> - 1-1
 - Initial package: musl-clang++, the C++ counterpart of musl-clang,
   driving the distribution clang++ against the musl-libcxx runtimes

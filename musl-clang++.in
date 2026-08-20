@@ -13,12 +13,18 @@
 # binary and cannot be linked into a musl one; the builtins in the
 # static libgcc.a are libc-agnostic.
 #
+# -Qunused-arguments: the link-only flags here otherwise warn on every
+# compile-only invocation, and meson runs its compiler probes with
+# -Werror=unused-command-line-argument, failing them all (the mingw
+# clang drivers hit the same trap).
+#
 # Flags given on the command line come after these and win.
 exec "${REALCLANGXX:-clang++}" \
     --target=x86_64-linux-musl \
     --sysroot=@MUSL_PREFIX@ \
     -stdlib=libc++ \
     -static-libgcc \
+    -Qunused-arguments \
     -nostdinc++ -isystem @MUSL_INCLUDEDIR@/c++/v1 \
     -B@MUSL_LIBDIR@ -L@MUSL_LIBDIR@ \
     "$@"
